@@ -1,0 +1,98 @@
+import java.io.*;
+import java.util.*;
+import java.text.*;
+import java.math.*;
+import java.util.regex.*;
+
+class EvaluasiLaundry {
+    private int cucian;
+    private int rating;
+    private int keluhan;
+
+    public EvaluasiLaundry(int cucian, int rating, int keluhan) {
+        this.cucian = cucian;
+        this.rating = rating;
+        this.keluhan = keluhan;
+    }
+
+    public int getCucian() { return cucian; }
+    public int getRating() { return rating; }
+    public int getKeluhan() { return keluhan; }
+
+    public void setCucian(int cucian) { this.cucian = cucian; }
+    public void setRating(int rating) { this.rating = rating; }
+    public void setKeluhan(int keluhan) { this.keluhan = keluhan; }
+
+    public int hitungSkor() {
+        int skor;
+
+        if (rating == 5) {
+            skor = 100;
+        } else if (rating == 4) {
+            skor = 85;
+        } else if (rating == 3) {
+            skor = 70;
+        } else {
+            skor = 50;
+        }
+
+        if (cucian >= 40) {
+            skor += 10;
+        }
+
+        skor -= keluhan * 15;
+
+        if (skor > 100) skor = 100;
+        if (skor < 0) skor = 0;
+
+        return skor;
+    }
+}
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        EvaluasiLaundry[] data = new EvaluasiLaundry[n];
+
+        for (int i = 0; i < n; i++) {
+            int cucian = sc.nextInt();
+            int rating = sc.nextInt();
+            int keluhan = sc.nextInt();
+            data[i] = new EvaluasiLaundry(cucian, rating, keluhan);
+        }
+
+        int totalCucian = 0;
+        int totalSkor = 0;
+        int totalKeluhan = 0;
+
+        for (int i = 0; i < n; i++) {
+            totalCucian += data[i].getCucian();
+            totalSkor += data[i].hitungSkor();
+            totalKeluhan += data[i].getKeluhan();
+        }
+
+        int rataSkor = totalSkor / n;
+
+        String rekomendasi;
+        if (totalKeluhan == 0) {
+            if (rataSkor >= 85 && totalCucian >= 200) {
+                rekomendasi = "Layak Menambah Kapasitas";
+            } else {
+                rekomendasi = "Pertahankan Mutu dan Tingkatkan Promosi";
+            }
+        } else {
+            if (rataSkor >= 60 && totalCucian >= 150) {
+                rekomendasi = "Cukup Potensial tetapi Perlu Perbaikan Layanan";
+            } else {
+                rekomendasi = "Perlu Evaluasi Operasional Menyeluruh";
+            }
+        }
+
+        System.out.println("Total Cucian: " + totalCucian + " kg");
+        System.out.println("Rata-rata Skor: " + rataSkor);
+        System.out.println("Total Keluhan: " + totalKeluhan);
+        System.out.println("Rekomendasi: " + rekomendasi);
+    }
+}
