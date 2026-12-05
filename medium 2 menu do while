@@ -1,0 +1,179 @@
+import java.io.*;
+import java.util.*;
+import java.text.*;
+import java.math.*;
+import java.util.regex.*;
+
+class Produk {
+    private String kodeProduk;
+    private String namaProduk;
+    private String kategori;
+    private long harga;
+    private int stok;
+
+    public Produk(String kodeProduk, String namaProduk, String kategori, long harga, int stok) {
+        this.kodeProduk = kodeProduk;
+        this.namaProduk = namaProduk;
+        this.kategori = kategori;
+        this.harga = harga;
+        this.stok = stok;
+    }
+
+    public String getKodeProduk() { return kodeProduk; }
+    public String getNamaProduk() { return namaProduk; }
+    public String getKategori() { return kategori; }
+    public long getHarga() { return harga; }
+    public int getStok() { return stok; }
+
+    public void setHarga(long harga) {
+        if (harga > 0) {
+            this.harga = harga;
+        }
+    }
+
+    public void setStok(int stok) {
+        if (stok >= 0) {
+            this.stok = stok;
+        }
+    }
+}
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // Array of Object
+        Produk[] daftar = new Produk[5];
+        daftar[0] = new Produk("E001", "Laptop Asus", "Komputer", 8000000, 10);
+        daftar[1] = new Produk("E002", "Mouse Logitech", "Aksesoris", 150000, 20);
+        daftar[2] = new Produk("E003", "Keyboard Mechanical", "Aksesoris", 450000, 15);
+        daftar[3] = new Produk("E004", "Monitor Samsung", "Komputer", 2500000, 8);
+        daftar[4] = new Produk("E005", "Headset Gaming", "Audio", 350000, 12);
+
+        int pilihan;
+        do {
+            if (!sc.hasNextInt()) {
+                break;
+            }
+            pilihan = sc.nextInt();
+
+            switch (pilihan) {
+                case 1:
+                    System.out.println("DAFTAR PRODUK");
+                    for (int i = 0; i < daftar.length; i++) {
+                        System.out.println();
+                        System.out.println("Kode       : " + daftar[i].getKodeProduk());
+                        System.out.println("Nama       : " + daftar[i].getNamaProduk());
+                        System.out.println("Kategori   : " + daftar[i].getKategori());
+                        System.out.println("Harga      : Rp" + daftar[i].getHarga());
+                        System.out.println("Stok       : " + daftar[i].getStok());
+                    }
+                    break;
+
+                case 2: {
+                    String kode = sc.next();
+                    Produk p = null;
+                    for (int i = 0; i < daftar.length; i++) {
+                        if (daftar[i].getKodeProduk().equals(kode)) {
+                            p = daftar[i];
+                            break;
+                        }
+                    }
+                    if (p != null) {
+                        System.out.println("DATA PRODUK");
+                        System.out.println();
+                        System.out.println("Kode       : " + p.getKodeProduk());
+                        System.out.println("Nama       : " + p.getNamaProduk());
+                        System.out.println("Kategori   : " + p.getKategori());
+                        System.out.println("Harga      : Rp" + p.getHarga());
+                        System.out.println("Stok       : " + p.getStok());
+                    } else {
+                        System.out.println("Produk tidak ditemukan!");
+                    }
+                    break;
+                }
+
+                case 3: {
+                    String kode = sc.next();
+                    int jumlah = sc.nextInt();
+                    Produk p = null;
+                    for (int i = 0; i < daftar.length; i++) {
+                        if (daftar[i].getKodeProduk().equals(kode)) {
+                            p = daftar[i];
+                            break;
+                        }
+                    }
+                    if (p == null) {
+                        System.out.println("Produk tidak ditemukan!");
+                    } else if (jumlah > p.getStok()) {
+                        System.out.println("Stok produk tidak mencukupi!");
+                    } else {
+                        long subtotal = p.getHarga() * jumlah;
+                        long diskon;
+                        if (jumlah >= 5) {
+                            diskon = subtotal * 10 / 100;
+                        } else if (jumlah >= 3) {
+                            diskon = subtotal * 5 / 100;
+                        } else {
+                            diskon = 0;
+                        }
+                        long total = subtotal - diskon;
+                        p.setStok(p.getStok() - jumlah);
+
+                        System.out.println("STRUK PEMBELIAN");
+                        System.out.println();
+                        System.out.println("Nama Produk : " + p.getNamaProduk());
+                        System.out.println("Jumlah      : " + jumlah);
+                        System.out.println("Subtotal    : Rp" + subtotal);
+                        System.out.println("Diskon      : Rp" + diskon);
+                        System.out.println("Total Bayar : Rp" + total);
+                        System.out.println("Stok Sisa   : " + p.getStok());
+                        System.out.println("Pembelian berhasil!");
+                    }
+                    break;
+                }
+
+                case 4: {
+                    String kode = sc.next();
+                    int tambah = sc.nextInt();
+                    Produk p = null;
+                    for (int i = 0; i < daftar.length; i++) {
+                        if (daftar[i].getKodeProduk().equals(kode)) {
+                            p = daftar[i];
+                            break;
+                        }
+                    }
+                    if (p != null) {
+                        p.setStok(p.getStok() + tambah);
+                        System.out.println("Stok berhasil ditambahkan!");
+                        System.out.println("Stok sekarang: " + p.getStok());
+                    } else {
+                        System.out.println("Produk tidak ditemukan!");
+                    }
+                    break;
+                }
+
+                case 5: {
+                    int totalStok = 0;
+                    long totalNilai = 0;
+                    for (int i = 0; i < daftar.length; i++) {
+                        totalStok += daftar[i].getStok();
+                        totalNilai += daftar[i].getHarga() * daftar[i].getStok();
+                    }
+                    System.out.println("LAPORAN PERSEDIAAN");
+                    System.out.println();
+                    System.out.println("Jumlah jenis produk : " + daftar.length);
+                    System.out.println("Total seluruh stok : " + totalStok + " unit");
+                    System.out.println("Total nilai stok   : Rp" + totalNilai);
+                    break;
+                }
+
+                case 0:
+                    break;
+
+                default:
+                    System.out.println("Pilihan menu tidak tersedia!");
+            }
+        } while (pilihan != 0);
+    }
+}
