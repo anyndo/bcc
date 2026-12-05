@@ -1,0 +1,90 @@
+import java.io.*;
+import java.util.*;
+import java.text.*;
+import java.math.*;
+import java.util.regex.*;
+
+public class Solution {
+
+    static long hitungTarif(int jenisKendaraan) {
+        switch (jenisKendaraan) {
+            case 1:
+                return 2000;
+            case 2:
+                return 5000;
+            case 3:
+                return 8000;
+            default:
+                return 0;
+        }
+    }
+
+    static String namaKendaraan(int jenisKendaraan) {
+        switch (jenisKendaraan) {
+            case 1:
+                return "Motor";
+            case 2:
+                return "Mobil";
+            case 3:
+                return "Truk";
+            default:
+                return "";
+        }
+    }
+
+    static long hitungDiskon(long totalBiaya, int lamaParkir) {
+        if (lamaParkir >= 5) {
+            return totalBiaya / 10;
+        } else {
+            return 0;
+        }
+    }
+
+    static String tentukanKategori(long totalBayar) {
+        if (totalBayar < 20000) {
+            return "Parkir Murah";
+        } else if (totalBayar < 50000) {
+            return "Parkir Menengah";
+        } else {
+            return "Parkir Tinggi";
+        }
+    }
+
+    static void tampilkanHasil(int nomor, String nama, String jenis, int lama,
+                               long biayaAwal, long diskon, long totalBayar,
+                               String kategori) {
+        System.out.println("Kendaraan " + nomor);
+        System.out.println("Nama Pemilik   : " + nama);
+        System.out.println("Jenis Kendaraan: " + jenis);
+        System.out.println("Lama Parkir    : " + lama + " jam");
+        System.out.println("Biaya Awal     : Rp" + biayaAwal);
+        System.out.println("Diskon         : Rp" + diskon);
+        System.out.println("Total Bayar    : Rp" + totalBayar);
+        System.out.println("Kategori       : " + kategori);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = Integer.parseInt(sc.nextLine().trim());
+
+        for (int i = 1; i <= n; i++) {
+            String nama = sc.nextLine();
+            int jenis = Integer.parseInt(sc.nextLine().trim());
+            int lama = Integer.parseInt(sc.nextLine().trim());
+
+            long tarif = hitungTarif(jenis);
+            long biayaAwal = tarif * lama;
+            long diskon = hitungDiskon(biayaAwal, lama);
+            long totalBayar = biayaAwal - diskon;
+            String kategori = tentukanKategori(totalBayar);
+            String namaJenis = namaKendaraan(jenis);
+
+            tampilkanHasil(i, nama, namaJenis, lama, biayaAwal, diskon, totalBayar, kategori);
+
+            if (i < n) {
+                System.out.println();
+            }
+        }
+    }
+}
