@@ -1,0 +1,174 @@
+import java.io.*;
+import java.util.*;
+import java.text.*;
+import java.math.*;
+import java.util.regex.*;
+
+class Pendaki {
+    private String nama;
+    private int tingkatKesulitan;
+    private int stamina;
+    private int score;
+    private int logistik;
+    private int langkah;
+
+    public Pendaki(String nama, int tingkatKesulitan) {
+        this.nama = nama;
+        this.tingkatKesulitan = tingkatKesulitan;
+        this.stamina = 100;
+        this.score = 0;
+        this.logistik = 0;
+        this.langkah = 0;
+    }
+
+    // Getter
+    public String getNama() { return nama; }
+    public int getTingkatKesulitan() { return tingkatKesulitan; }
+    public int getStamina() { return stamina; }
+    public int getScore() { return score; }
+    public int getLogistik() { return logistik; }
+    public int getLangkah() { return langkah; }
+
+    // Setter (dipakai oleh Perlengkapan)
+    public void setStamina(int stamina) { this.stamina = stamina; }
+    public void setScore(int score) { this.score = score; }
+    public void setLogistik(int logistik) { this.logistik = logistik; }
+
+    private int kurangStamina() {
+        switch (tingkatKesulitan) {
+            case 1: return 5;
+            case 2: return 8;
+            default: return 12;
+        }
+    }
+
+    private int batasCuaca() {
+        switch (tingkatKesulitan) {
+            case 1: return 20;
+            case 2: return 30;
+            default: return 40;
+        }
+    }
+
+    private String namaKesulitan() {
+        switch (tingkatKesulitan) {
+            case 1: return "Easy";
+            case 2: return "Medium";
+            default: return "Hard";
+        }
+    }
+
+    public void berjalan() {
+        stamina -= kurangStamina();
+        score += 5;
+        langkah++;
+    }
+
+    public void hadapiCuaca() {
+        if (stamina >= batasCuaca()) {
+            score += 15;
+        } else {
+            stamina -= 10;
+        }
+    }
+
+    public void kumpulkanLogistik() {
+        logistik += 5;
+        score += 10;
+    }
+
+    public void tampilkanStatus() {
+        String status;
+        if (stamina <= 0) {
+            status = "GAME OVER";
+        } else {
+            status = "FINISH";
+        }
+        System.out.println("Nama       : " + nama);
+        System.out.println("Kesulitan  : " + namaKesulitan());
+        System.out.println("Langkah    : " + langkah);
+        System.out.println("Stamina    : " + stamina);
+        System.out.println("Score      : " + score);
+        System.out.println("Logistik   : " + logistik);
+        System.out.println("Status     : " + status);
+    }
+}
+
+class Perlengkapan {
+    private String namaPerlengkapan;
+    private String jenisEfek;
+
+    public Perlengkapan(String namaPerlengkapan, String jenisEfek) {
+        this.namaPerlengkapan = namaPerlengkapan;
+        this.jenisEfek = jenisEfek;
+    }
+
+    public String getNamaPerlengkapan() { return namaPerlengkapan; }
+    public String getJenisEfek() { return jenisEfek; }
+
+    public void gunakan(Pendaki pendaki) {
+        switch (jenisEfek) {
+            case "ENERGY":
+                int staminaBaru = pendaki.getStamina() + 25;
+                if (staminaBaru > 100) {
+                    staminaBaru = 100;
+                }
+                pendaki.setStamina(staminaBaru);
+                break;
+            case "MAP":
+                pendaki.setScore(pendaki.getScore() + 30);
+                break;
+            case "SUPPLY":
+                pendaki.setLogistik(pendaki.getLogistik() + 10);
+                break;
+        }
+    }
+}
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String nama = sc.nextLine();
+        int pilihan = sc.nextInt();
+
+        if (pilihan < 1 || pilihan > 3) {
+            System.out.println("Pilihan tidak valid!");
+            return;
+        }
+
+        Pendaki pendaki = new Pendaki(nama, pilihan);
+        Perlengkapan energyPack = new Perlengkapan("Energy Pack", "ENERGY");
+        Perlengkapan treasureMap = new Perlengkapan("Treasure Map", "MAP");
+        Perlengkapan supplyPack = new Perlengkapan("Supply Pack", "SUPPLY");
+
+        for (int i = 1; i <= 12; i++) {
+            pendaki.berjalan();
+            if (pendaki.getStamina() <= 0) {
+                break;
+            }
+
+            if (i % 3 == 0) {
+                pendaki.hadapiCuaca();
+                if (pendaki.getStamina() <= 0) {
+                    break;
+                }
+            }
+
+            if (i % 4 == 0) {
+                pendaki.kumpulkanLogistik();
+            }
+
+            if (pendaki.getStamina() > 0) {
+                if (i == 5) {
+                    energyPack.gunakan(pendaki);
+                } else if (i == 8) {
+                    treasureMap.gunakan(pendaki);
+                } else if (i == 11) {
+                    supplyPack.gunakan(pendaki);
+                }
+            }
+        }
+
+        pendaki.tampilkanStatus();
+    }
+}
